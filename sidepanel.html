@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LeetCode AI Explainer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* ── Reset & Variables ─────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:         #0d0f12;
+      --bg2:        #13161b;
+      --bg3:        #1a1e26;
+      --border:     #252a35;
+      --accent:     #f97316;
+      --accent2:    #fb923c;
+      --green:      #22c55e;
+      --red:        #ef4444;
+      --blue:       #3b82f6;
+      --text:       #e2e8f0;
+      --muted:      #64748b;
+      --radius:     10px;
+    }
+
+    body {
+      font-family: 'Syne', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── Header ────────────────────────────────────────────────────────── */
+    .header {
+      background: var(--bg2);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .header-logo {
+      width: 28px;
+      height: 28px;
+      background: var(--accent);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 13px;
+      color: #000;
+      flex-shrink: 0;
+    }
+
+    .header-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: 0.02em;
+    }
+
+    .header-sub {
+      font-size: 10px;
+      color: var(--muted);
+      font-family: 'JetBrains Mono', monospace;
+      margin-left: auto;
+    }
+
+    /* ── Screens ───────────────────────────────────────────────────────── */
+    .screen { display: none; padding: 16px; animation: fadeIn 0.2s ease; }
+    .screen.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Login Screen ──────────────────────────────────────────────────── */
+    .login-hero {
+      text-align: center;
+      padding: 28px 0 20px;
+    }
+
+    .login-icon {
+      width: 56px;
+      height: 56px;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 14px;
+      font-size: 24px;
+    }
+
+    .login-title {
+      font-size: 20px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .login-sub {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.6;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* ── Form Elements ─────────────────────────────────────────────────── */
+    .form-group { margin-bottom: 14px; }
+
+    label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 6px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    input, textarea {
+      width: 100%;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      padding: 10px 12px;
+      transition: border-color 0.15s;
+      outline: none;
+      resize: none;
+    }
+
+    input:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.12);
+    }
+
+    input::placeholder, textarea::placeholder { color: var(--muted); }
+
+    /* ── Buttons ───────────────────────────────────────────────────────── */
+    .btn {
+      width: 100%;
+      padding: 11px 16px;
+      border-radius: var(--radius);
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      border: none;
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      letter-spacing: 0.02em;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #000;
+    }
+    .btn-primary:hover { background: var(--accent2); transform: translateY(-1px); }
+    .btn-primary:active { transform: translateY(0); }
+    .btn-primary:disabled {
+      background: var(--bg3);
+      color: var(--muted);
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      font-size: 12px;
+    }
+    .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* ── Info card ─────────────────────────────────────────────────────── */
+    .info-card {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+
+    .info-card-label {
+      font-size: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 4px;
+    }
+
+    .info-card-value {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .info-card-value.accent { color: var(--accent); }
+
+    /* ── Badge ─────────────────────────────────────────────────────────── */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      padding: 3px 8px;
+      border-radius: 20px;
+      font-weight: 600;
+    }
+    .badge-green { background: rgba(34,197,94,0.12); color: var(--green); }
+    .badge-orange { background: rgba(249,115,22,0.12); color: var(--accent); }
+    .badge-red { background: rgba(239,68,68,0.12); color: var(--red); }
+
+    /* ── Problem info row ──────────────────────────────────────────────── */
+    .problem-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    /* ── Divider ───────────────────────────────────────────────────────── */
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 16px 0;
+    }
+
+    /* ── Status bar ────────────────────────────────────────────────────── */
+    .status-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 12px;
+      font-size: 12px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .status-dot.green { background: var(--green); box-shadow: 0 0 6px var(--green); }
+    .status-dot.orange { background: var(--accent); box-shadow: 0 0 6px var(--accent); }
+    .status-dot.red { background: var(--red); }
+
+    /* ── Result area ───────────────────────────────────────────────────── */
+    .result-box {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      font-size: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      line-height: 1.7;
+      color: var(--text);
+      max-height: 320px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .result-box::-webkit-scrollbar { width: 4px; }
+    .result-box::-webkit-scrollbar-track { background: transparent; }
+    .result-box::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+    /* ── Success banner ────────────────────────────────────────────────── */
+    .success-banner {
+      background: rgba(34,197,94,0.08);
+      border: 1px solid rgba(34,197,94,0.2);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      font-size: 12px;
+      color: var(--green);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* ── Loading spinner ───────────────────────────────────────────────── */
+    .spinner {
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(0,0,0,0.2);
+      border-top-color: #000;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Help text ─────────────────────────────────────────────────────── */
+    .help-text {
+      font-size: 11px;
+      color: var(--muted);
+      font-family: 'JetBrains Mono', monospace;
+      line-height: 1.6;
+      margin-top: 6px;
+    }
+
+    .help-text a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+    .help-text a:hover { text-decoration: underline; }
+
+    /* ── Error text ────────────────────────────────────────────────────── */
+    .error-text {
+      font-size: 11px;
+      color: var(--red);
+      font-family: 'JetBrains Mono', monospace;
+      margin-top: 6px;
+      display: none;
+    }
+
+    /* ── Section title ─────────────────────────────────────────────────── */
+    .section-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      margin-bottom: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .section-title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* ── Not on leetcode warning ───────────────────────────────────────── */
+    .warning-box {
+      background: rgba(249,115,22,0.08);
+      border: 1px solid rgba(249,115,22,0.2);
+      border-radius: var(--radius);
+      padding: 14px;
+      text-align: center;
+    }
+
+    .warning-box .icon { font-size: 28px; margin-bottom: 8px; }
+    .warning-box p { font-size: 12px; color: var(--muted); font-family: 'JetBrains Mono', monospace; line-height: 1.6; }
+    .warning-box strong { color: var(--accent); }
+
+    /* ── GitHub repo link ──────────────────────────────────────────────── */
+    .repo-link {
+      font-size: 11px;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--blue);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .repo-link:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+
+  <!-- ── Header ─────────────────────────────────────────────────────────── -->
+  <div class="header">
+    <div class="header-logo">LC</div>
+    <span class="header-title">AI Explainer</span>
+    <span class="header-sub" id="userBadge"></span>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════════════════ -->
+  <!-- SCREEN 1: Login                                                        -->
+  <!-- ══════════════════════════════════════════════════════════════════════ -->
+  <div class="screen active" id="loginScreen">
+    <div class="login-hero">
+      <div class="login-icon">🐙</div>
+      <div class="login-title">Connect GitHub</div>
+      <div class="login-sub">Your explanations will be saved to<br/>a GitHub repo automatically.</div>
+    </div>
+
+    <div class="form-group">
+      <label>Personal Access Token (PAT)</label>
+      <input type="password" id="patInput" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" autocomplete="off" />
+      <div class="help-text">
+        Need a token? <a href="https://github.com/settings/tokens/new?scopes=repo,user" target="_blank">Generate one here</a> with <code>repo</code> + <code>read:user</code> scopes.
+      </div>
+      <div class="error-text" id="loginError">Invalid token. Please check and try again.</div>
+    </div>
+
+    <button class="btn btn-primary" id="loginBtn">
+      <span>Connect GitHub</span>
+    </button>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════════════════ -->
+  <!-- SCREEN 2: Main (explain)                                               -->
+  <!-- ══════════════════════════════════════════════════════════════════════ -->
+  <div class="screen" id="mainScreen">
+
+    <!-- Not on LeetCode warning -->
+    <div id="notLeetcode" class="warning-box" style="display:none; margin-bottom:12px;">
+      <div class="icon">⚠️</div>
+      <p>Open a <strong>LeetCode problem</strong> page to auto-detect code and problem details.</p>
+    </div>
+
+    <!-- Problem details (shown when on LeetCode) -->
+    <div id="problemSection">
+      <div class="section-title">Problem</div>
+      <div class="problem-row">
+        <div class="info-card">
+          <div class="info-card-label">Problem</div>
+          <div class="info-card-value accent" id="problemNameDisplay">—</div>
+        </div>
+        <div class="info-card">
+          <div class="info-card-label">Language</div>
+          <div class="info-card-value" id="languageDisplay">—</div>
+        </div>
+      </div>
+
+      <div class="status-bar" id="codeStatus">
+        <div class="status-dot orange" id="codeStatusDot"></div>
+        <span id="codeStatusText">Detecting code...</span>
+      </div>
+
+      <button class="btn btn-primary" id="explainBtn" disabled>
+        <span id="explainBtnText">✦ Generate Explanation</span>
+      </button>
+    </div>
+
+    <!-- Result section (shown after generation) -->
+    <div id="resultSection" style="display:none;">
+      <hr class="divider" />
+
+      <div id="successBanner" class="success-banner" style="display:none;">
+        <span>✓</span>
+        <span>Saved to GitHub — <a class="repo-link" id="repoLink" href="#" target="_blank">view repo ↗</a></span>
+      </div>
+
+      <div class="section-title">Explanation</div>
+      <div class="result-box" id="resultBox"></div>
+
+      <hr class="divider" />
+      <button class="btn btn-ghost" id="resetBtn">↺ Explain Another</button>
+    </div>
+
+    <hr class="divider" />
+
+    <!-- Footer / logout -->
+    <div style="display:flex; align-items:center; justify-content:space-between;">
+      <span class="help-text" id="githubUser">—</span>
+      <button class="btn btn-ghost" id="logoutBtn" style="width:auto; padding: 6px 12px; font-size:11px;">Logout</button>
+    </div>
+  </div>
+
+  <script src="scripts/sidepanel.js"></script>
+</body>
+</html>
